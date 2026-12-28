@@ -166,11 +166,15 @@ body.is-scrubbing * {
 
 /* ─── Toolbar ────────────────────────────────────────────────────────── */
 
+/*
+ * Three columns: the switches stay centered while both sides have room; when
+ * they don't, the actions keep their full width and the brand side gives way.
+ */
 .toolbar {
   grid-column: 1 / -1;
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(max-content, 1fr);
   align-items: center;
-  justify-content: space-between;
   gap: 16px;
   padding: 0 12px 0 14px;
   background: var(--surface);
@@ -186,13 +190,12 @@ body.is-scrubbing * {
   min-width: 0;
 }
 
+/* Clipped rather than drawn over the switches if it's ever still too narrow. */
 .toolbar__brand {
-  flex: 1 1 0;
+  overflow: hidden;
 }
 
-/* The actions take the room they need; the brand side gives way. */
 .toolbar__actions {
-  flex: 1 0 auto;
   justify-content: flex-end;
 }
 
@@ -202,8 +205,15 @@ body.is-scrubbing * {
   }
 }
 
-@media (min-width: 901px) and (max-width: 1100px) {
+@media (min-width: 901px) and (max-width: 1240px) {
   .toolbar .brand-name {
+    display: none;
+  }
+}
+
+/* Icons alone; each keeps its name as a tooltip. */
+@media (min-width: 901px) and (max-width: 1100px) {
+  .toolbar__center .segmented__text {
     display: none;
   }
 }
@@ -1539,10 +1549,22 @@ body.is-scrubbing * {
   pointer-events: auto;
 }
 
-.overlay__top {
+/* Room bar, layout check and placard, top to bottom; only the controls take clicks. */
+.overlay > .overlay__head {
   position: absolute;
   top: 14px;
   left: 16px;
+  right: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  pointer-events: none;
+}
+
+.overlay__head > .room-viewbar,
+.overlay__head > .overlay__top {
+  pointer-events: auto;
 }
 
 .check-chip {
@@ -1635,9 +1657,7 @@ body.is-scrubbing * {
 }
 
 .placard {
-  position: absolute;
-  top: 28px;
-  left: 32px;
+  margin: 18px 0 0 16px;
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -1713,6 +1733,7 @@ body.is-scrubbing * {
   }
 
   .toolbar {
+    display: flex;
     flex-wrap: wrap;
     padding: 8px 12px;
     gap: 8px;
@@ -1768,8 +1789,7 @@ body.is-scrubbing * {
   }
 
   .placard {
-    top: 16px;
-    left: 16px;
+    margin-left: 0;
   }
 
   .hint {
@@ -1901,11 +1921,9 @@ body.is-scrubbing * {
   .fp-body { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(260px, 55vh) auto; overflow-y: auto; }
   .fp-side { border-left: 0; border-top: 1px solid var(--line); overflow: visible; }
 }
-.room-viewbar { position: absolute; top: 14px; left: 16px; right: 16px; display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.room-viewbar { max-width: 100%; display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
 .room-viewbar select { max-width: 180px; min-width: 80px; height: 34px; border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--surface); padding: 0 9px; text-overflow: ellipsis; }
 .room-viewbar .segmented { background: var(--surface); box-shadow: var(--shadow-1); }
-.overlay__top { top: 60px; }
-.placard { top: 78px; }
 .room-breadcrumb { width: 100%; border: 0; border-bottom: 1px solid var(--line); padding: 12px 16px; background: var(--surface-sunk); color: var(--accent-ink); text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .room-label { max-width: 180px; overflow: hidden; text-overflow: ellipsis; padding: 4px 9px; border-radius: 6px; background: rgba(251,249,245,.9); border: 1px solid var(--line-strong); color: var(--text-2); font-size: 11px; white-space: nowrap; user-select: none; }
 .room-label.is-active { z-index: 1; border-color: var(--accent); color: var(--accent-ink); }
@@ -1955,14 +1973,13 @@ body.is-dragging-room, body.is-dragging-room * { cursor: grabbing !important; }
 .attach-room__sides { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
 .attach-room__sides .btn { padding: 6px 4px; gap: 3px; font-size: 10px; justify-content: center; }
 .unit-tag { font: 10px var(--font-mono); color: var(--text-3); text-transform: none; letter-spacing: 0; }
-@media (min-width: 901px) and (max-width: 1100px) {
+@media (min-width: 901px) and (max-width: 1160px) {
   .room-viewbar select { max-width: 110px; }
   .room-viewbar .segmented__text { display: none; }
 }
 @media (max-width: 480px) {
-  .room-viewbar { left: 10px; right: 10px; }
+  .overlay > .overlay__head { left: 10px; right: 10px; }
   .room-viewbar select { max-width: 150px; }
-  .placard { top: 78px; }
 }
 .structure-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
 .open-walls, .chip-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-top: 10px; color: var(--text-2); font-size: 11.5px; }

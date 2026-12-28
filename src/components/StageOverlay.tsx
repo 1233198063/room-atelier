@@ -68,27 +68,30 @@ export function StageOverlay() {
 
   return (
     <div className="overlay">
-      <div className="room-viewbar">
-        <select aria-label={t.currentRoom} value={active.id} onChange={(e) => selectRoom(e.target.value)}>
-          {rooms.map((r) => <option key={r.id} value={r.id}>{name(r.name)}</option>)}
-        </select>
-        <RoomDisplayControl />
+      {/* One stack, so whatever sits under the room bar moves down when the bar wraps. */}
+      <div className="overlay__head">
+        <div className="room-viewbar">
+          <select aria-label={t.currentRoom} value={active.id} onChange={(e) => selectRoom(e.target.value)}>
+            {rooms.map((r) => <option key={r.id} value={r.id}>{name(r.name)}</option>)}
+          </select>
+          <RoomDisplayControl />
+        </div>
+        {mode === "edit" && (
+          <div className="overlay__top">
+            <CheckChip />
+          </div>
+        )}
+        {mode === "preview" && (
+          <div className="placard">
+            <span className="placard__eyebrow">{t.eyebrow}</span>
+            <h1 className="placard__title">{name(building ? building.name : combined ? projectName : active.name)}</h1>
+            <span className="placard__meta">
+              {combined ? t.projectMeta(shown.length, len.area(shown.reduce((sum, r) => sum + r.room.width * r.room.depth, 0)))
+                : t.roomMeta(len.size(room.width, room.depth), len.area(room.width * room.depth), count)}
+            </span>
+          </div>
+        )}
       </div>
-      {mode === "edit" && (
-        <div className="overlay__top">
-          <CheckChip />
-        </div>
-      )}
-      {mode === "preview" && (
-        <div className="placard">
-          <span className="placard__eyebrow">{t.eyebrow}</span>
-          <h1 className="placard__title">{name(building ? building.name : combined ? projectName : active.name)}</h1>
-          <span className="placard__meta">
-            {combined ? t.projectMeta(shown.length, len.area(shown.reduce((sum, r) => sum + r.room.width * r.room.depth, 0)))
-              : t.roomMeta(len.size(room.width, room.depth), len.area(room.width * room.depth), count)}
-          </span>
-        </div>
-      )}
 
       <div className="overlay__bottom">
         <span className="hint">{mode === "edit" ? `${combined ? `${t.hintRooms} · ` : ""}${view === "top" ? t.hintTop : t.hintPerspective}` : t.previewHint}</span>
