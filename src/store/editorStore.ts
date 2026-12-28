@@ -193,6 +193,8 @@ export interface EditorState {
   loadSample: () => void;
   /** Replace the document with one saved by another tab, keeping this tab's room and selection when they still exist. */
   adoptLayout: (layout: Layout) => void;
+  /** Replace the document with an imported project file, as one undo step. */
+  openLayout: (layout: Layout) => void;
   select: (id: string | null) => void;
 
   beginGesture: () => void;
@@ -818,6 +820,12 @@ export const useEditor = create<EditorState>()((setState, get) => {
       // The undo stack holds this tab's stale copies; undoing into one would overwrite the other tab's work.
       set({ projectName, rooms, buildings, activeRoomId, selectedId: stillExists ? get().selectedId : null,
         checkedRoomIds: pruneChecked(rooms, get().checkedRoomIds), past: [], future: [] });
+    },
+
+    openLayout: (layout) => {
+      const { projectName, rooms, buildings = [], activeRoomId, roomDisplay, wallView } = constrainLayout(layout);
+      set({ ...record(), projectName, rooms, buildings, activeRoomId, roomDisplay, wallView: wallView ?? "cutaway",
+        selectedId: null, checkedRoomIds: [], cameraResetToken: get().cameraResetToken + 1 });
     },
 
     select: (id) => set({ selectedId: id }),

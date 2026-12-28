@@ -1,9 +1,11 @@
-import { Check, CircleAlert, Cuboid, Eye, Grid2x2, Languages, Magnet, PencilRuler, Redo2, Ruler, Save, Undo2 } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { Check, CircleAlert, Cuboid, Eye, FileDown, FileUp, Grid2x2, Languages, Magnet, PencilRuler, Redo2, Ruler, Save, Undo2 } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { setLang, setLengthUnit, useLang, useLength, useName, useT } from "../i18n";
+import { capability } from "../lib/claudeHost";
+import { layoutFromFile, layoutToFile } from "../lib/persistence";
 import { LENGTH_UNITS, snapSteps, UNIT_LABELS, type LengthUnit } from "../lib/units";
 import { saveNow } from "../store/autosave";
-import { useEditor } from "../store/editorStore";
+import { selectLayout, useEditor } from "../store/editorStore";
 import { Segmented } from "./ui/Segmented";
 
 function ProjectName() {
@@ -32,6 +34,62 @@ function ProjectName() {
       }}
     />
   );
+}
+
+/** Characters file systems refuse in a name. */
+const fileName = (name: string) => name.replace(/[\\/:*?"<>|\u0000-\u001f]+/g, " ").trim() || "Room Atelier";
+
+/** Export the project as a .json file, or import one in its place. */
+function ProjectFile() {
+  const t = useT().toolbar;
+  const display = useName();
+  const openLayout = useEditor((s) => s.openLayout);
+  const input = useRef<HTMLInputElement>(null);
+  const [problem, setProblem] = useState<string | null>(null);
+  useEffect(() => {
+    if (!problem) return;
+    const id = setTimeout(() => setProblem(null), 5000);
+    return () => clearTimeout(id);
+  }, [problem]);
+
+  const exportFile = async () => {
+    const state = useEditor.getState();
+    const data = layoutToFile(selectLayout(state));
+    const filename = `${fileName(display(state.projectName))}.json`;
+    // Inside a claude.ai Artifact a page can't download on its own; the platform asks the viewer.
+    const downloads = await capability("downloads");
+    if (downloads) {
+      try {
+        await downloads.save({ filename, data });
+      } catch (e) {
+        if ((e as { code?: string } | null)?.code !== "declined") setProblem(t.exportError);
+      }
+      return;
+    }
+    const url = URL.createObjectURL(new Blob([data], { type: "application/json" }));
+    Object.assign(document.createElement("a"), { href: url, download: filename }).click();
+    setTimeout(() => URL.revokeObjectURL(url), 0);
+  };
+
+  const importFile = async (file: File | undefined) => {
+    if (!file) return;
+    const layout = layoutFromFile(await file.text());
+    if (!layout) { setProblem(t.importError); return; }
+    setProblem(null);
+    openLayout(layout);
+  };
+
+  return <>
+    {problem && <span className="file-problem" role="alert"><CircleAlert size={13} strokeWidth={2.2} /> {problem}</span>}
+    <button type="button" className="icon-btn" onClick={() => void exportFile()} title={t.exportHint} aria-label={t.exportProject}>
+      <FileDown size={17} strokeWidth={1.8} />
+    </button>
+    <button type="button" className="icon-btn" onClick={() => input.current?.click()} title={t.importHint} aria-label={t.importProject}>
+      <FileUp size={17} strokeWidth={1.8} />
+    </button>
+    <input ref={input} type="file" accept=".json,application/json" hidden
+      onChange={(e) => { void importFile(e.target.files?.[0]); e.target.value = ""; }} />
+  </>;
 }
 
 function SaveIndicator() {
@@ -159,6 +217,7 @@ export function Toolbar() {
           </select>
         </label>
         <span className="toolbar__divider" aria-hidden />
+        <ProjectFile />
         <SaveIndicator />
       </div>
     </header>

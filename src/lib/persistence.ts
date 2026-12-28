@@ -206,6 +206,18 @@ export function loadLayout(): Layout | null {
   }
 }
 
+/** A project file: the same JSON as the saved layout, indented for people. */
+export const layoutToFile = (layout: Layout) => `${JSON.stringify(layout, null, 2)}\n`;
+
+/** Read a project file; null when it isn't one. */
+export function layoutFromFile(text: string): Layout | null {
+  try {
+    return parseLayout(JSON.parse(text));
+  } catch {
+    return null;
+  }
+}
+
 /** Returns false if the browser refused the write (quota, private mode…). */
 export function saveLayout(layout: Layout): boolean {
   const s = storage();
