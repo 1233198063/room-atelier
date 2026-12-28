@@ -3,8 +3,10 @@ import { useEffect, useRef, useState, type DragEvent, type KeyboardEvent, type P
 import { createPortal } from "react-dom";
 import { useLength, useT } from "../i18n";
 import { ROOM_LIMITS } from "../lib/catalog";
+import { onArtifact } from "../lib/claudeHost";
 import { detectRooms, planToProject, repeats, roomAt, roomFit, scaleProblem, SMALL_ROOM_AREA, wallMap, type PixelRect, type PlanOpening, type WallMap } from "../lib/floorPlan";
 import { planScale, readingOpenings, readingToRooms, type FloorPlanReading, type PlanScale, type ReadRoom } from "../lib/floorPlanAi";
+import { ClaudeReadError, readFloorPlanWithClaude } from "../lib/floorPlanClaude";
 import { fromCm } from "../lib/geometry";
 import { formatLength } from "../lib/units";
 import { FeetInchesField } from "./ui/FeetInchesField";
@@ -37,6 +39,7 @@ type AiStatus =
   | { state: "done"; count: number }
   | { state: "off" } // the server has no API key
   | { state: "down" } // no server
+  | { state: "unavailable" } // published as an Artifact, and this view can't use Claude
   | { state: "failed"; why: string };
 
 interface TracedRoom {
@@ -118,7 +121,7 @@ function moveEdge(r: PixelRect, side: Side, [x, y]: Pt): PixelRect {
  * or set its scale, and create them as rooms at their places.
  *
  * Rooms come first from the local wall detector, then — when the server is
- * set up — from Claude, which also reads room names, printed sizes (which set
+ * set up, or published as an Artifact — from Claude, which also reads room names, printed sizes (which set
  * the scale) and doors and windows. Everything is a draft until "Create".
  */
 export function FloorPlanDialog({ onClose }: { onClose: () => void }) {
@@ -194,19 +197,33 @@ export function FloorPlanDialog({ onClose }: { onClose: () => void }) {
     setAi({ state: "reading" });
     setPendingAi(null);
     try {
-      const res = await fetch("/api/floor-plan", {
-        method: "POST", headers: { "content-type": "application/json" },
-        body: JSON.stringify({ image: p.dataUrl }), signal: request.signal,
-      });
-      const body = await res.json().catch(() => null) as (FloorPlanReading & { error?: string }) | null;
-      if (request.signal.aborted) return;
-      if (!res.ok || !body || body.error) {
-        // Vite's proxy answers without our JSON when the server isn't running.
-        if (res.status === 503) setAi({ state: "off" });
-        else if (!body?.error) setAi({ state: "down" });
-        else setAi({ state: "failed", why: body.error });
-        return;
+      let body: FloorPlanReading;
+      if (onArtifact()) {
+        // Published as an Artifact there's no server: the page asks Claude itself.
+        try {
+          body = await readFloorPlanWithClaude(p.dataUrl, request.signal);
+        } catch (e) {
+          if (request.signal.aborted || !(e instanceof ClaudeReadError) || e.kind === "cancelled") return;
+          setAi(e.kind === "unavailable" ? { state: "unavailable" } : { state: "failed", why: e.message });
+          return;
+        }
+      } else {
+        const res = await fetch("/api/floor-plan", {
+          method: "POST", headers: { "content-type": "application/json" },
+          body: JSON.stringify({ image: p.dataUrl }), signal: request.signal,
+        });
+        const answer = await res.json().catch(() => null) as (FloorPlanReading & { error?: string }) | null;
+        if (request.signal.aborted) return;
+        if (!res.ok || !answer || answer.error) {
+          // Vite's proxy answers without our JSON when the server isn't running.
+          if (res.status === 503) setAi({ state: "off" });
+          else if (!answer?.error) setAi({ state: "down" });
+          else setAi({ state: "failed", why: answer.error });
+          return;
+        }
+        body = answer;
       }
+      if (request.signal.aborted) return;
       const found = readingToRooms(body, p.map);
       if (!found.length) { setAi({ state: "done", count: 0 }); return; }
       const result = { rooms: found, scale: planScale(found, body, p.map), openings: readingOpenings(body, p.map) };
@@ -401,7 +418,7 @@ export function FloorPlanDialog({ onClose }: { onClose: () => void }) {
               <div className="fp-drop">
                 <FileImage size={40} strokeWidth={1.4} />
                 <p>{t.dropHint}</p>
-                <p className="library-hint">{t.aiPrivacy}</p>
+                <p className="library-hint">{onArtifact() ? t.aiPrivacyClaude : t.aiPrivacy}</p>
                 <button type="button" className="btn btn--primary" onClick={() => fileInput.current?.click()}>{t.choose}</button>
               </div>
             )}
@@ -451,7 +468,8 @@ export function FloorPlanDialog({ onClose }: { onClose: () => void }) {
                 {ai && <div className={`fp-ai fp-ai--${ai.state}`} role="status">
                   <Sparkles size={13} />
                   <span>{ai.state === "reading" ? t.aiReading : ai.state === "done" ? t.aiDone(ai.count)
-                    : ai.state === "off" ? t.aiOff : ai.state === "down" ? t.aiDown : t.aiFailed(ai.why)}</span>
+                    : ai.state === "off" ? t.aiOff : ai.state === "down" ? t.aiDown
+                    : ai.state === "unavailable" ? t.aiUnavailable : t.aiFailed(ai.why)}</span>
                 </div>}
                 {pendingAi && <button type="button" className="btn fp-ai-apply" onClick={() => applyAi(pendingAi)}>
                   <Sparkles size={13} /> {t.aiApply(pendingAi.rooms.length)}

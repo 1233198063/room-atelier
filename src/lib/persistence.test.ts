@@ -179,3 +179,18 @@ describe("multi-level structure", () => {
     expect(parseLayout(base)).not.toHaveProperty("wallView");
   });
 });
+
+describe("project files", async () => {
+  const { layoutFromFile, layoutToFile } = await import("./persistence");
+
+  it("reads back what it writes", () => {
+    const layout = parseLayout(SAMPLE_LAYOUT)!;
+    expect(layoutFromFile(layoutToFile(layout))).toEqual(layout);
+  });
+
+  it("refuses files that aren't projects", () => {
+    expect(layoutFromFile("not json")).toBeNull();
+    expect(layoutFromFile(JSON.stringify({ hello: "world" }))).toBeNull();
+    expect(layoutFromFile(JSON.stringify({ version: 2, rooms: [] }))).toBeNull();
+  });
+});

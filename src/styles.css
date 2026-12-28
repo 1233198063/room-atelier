@@ -590,6 +590,16 @@ body.is-scrubbing * {
   color: var(--danger);
 }
 
+/* Shown at every width, unlike the save status: it answers a click. */
+.file-problem {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--danger);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
 /* ─── Buttons ────────────────────────────────────────────────────────── */
 
 .btn {

@@ -62,6 +62,12 @@ export const en = {
     saveError: "Couldn’t save",
     save: "Save",
     saveHint: "Save now (Ctrl+S)",
+    exportProject: "Export project",
+    exportHint: "Save the whole project as a .json file, to back it up or open it elsewhere",
+    importProject: "Import project",
+    importHint: "Open a project .json file in place of this one (Ctrl+Z undoes it)",
+    importError: "That file isn’t a Room Atelier project",
+    exportError: "Couldn’t export the project",
   },
 
   stage: {
@@ -171,9 +177,11 @@ export const en = {
     aiOff: "AI reading isn't set up on the server (no API key), so these rooms come from the local detector.",
     aiDown: "The AI reading service isn't running (npm run dev:server), so these rooms come from the local detector.",
     aiFailed: (why: string) => `AI reading failed (${why}); these rooms come from the local detector.`,
+    aiUnavailable: "AI reading isn't available on this page (Claude wasn't allowed here), so these rooms come from the local detector.",
     aiRetry: "Read with AI again",
     aiApply: (n: number) => `Use the ${plural(n, "room")} AI found`,
     aiPrivacy: "AI reading sends this image to Anthropic's Claude.",
+    aiPrivacyClaude: "AI reading sends this image to Claude on your own Claude account, and uses your Claude usage.",
     autoScale: (from: string) => `Scale set from the sizes printed on the plan: ${from}. To correct it, draw a reference line and enter its length.`,
     autoScaleLines: (from: string) => `Scale set from the plan's dimension lines: ${from}. To correct it, draw a reference line and enter its length.`,
     kinds: {
@@ -584,6 +592,12 @@ export const zh: Messages = {
     saveError: "保存失败",
     save: "保存",
     saveHint: "立即保存 (Ctrl+S)",
+    exportProject: "导出项目",
+    exportHint: "把整个项目存成 .json 文件，用来备份或在别处打开",
+    importProject: "导入项目",
+    importHint: "打开一个项目 .json 文件替换当前项目（Ctrl+Z 可撤销）",
+    importError: "这个文件不是 Room Atelier 项目",
+    exportError: "项目导出失败",
   },
 
   stage: {
@@ -693,9 +707,11 @@ export const zh: Messages = {
     aiOff: "服务器还没有配置 AI 识别（缺少 API key），当前是本地识别的结果。",
     aiDown: "AI 识别服务没有启动（npm run dev:server），当前是本地识别的结果。",
     aiFailed: (why: string) => `AI 识别失败（${why}），当前是本地识别的结果。`,
+    aiUnavailable: "此页面无法使用 AI 识别（没有允许使用 Claude），当前是本地识别的结果。",
     aiRetry: "用 AI 重新识别",
     aiApply: (n: number) => `改用 AI 识别的 ${n} 个房间`,
     aiPrivacy: "AI 识别会把这张图发送给 Anthropic 的 Claude。",
+    aiPrivacyClaude: "AI 识别会用你自己的 Claude 账号把这张图发送给 Claude，并消耗你的 Claude 用量。",
     autoScale: (from: string) => `已根据图上标注的尺寸自动设定比例：${from}。如需更正，画一条参考线并输入长度。`,
     autoScaleLines: (from: string) => `已根据图上的尺寸线自动设定比例：${from}。如需更正，画一条参考线并输入长度。`,
     kinds: {

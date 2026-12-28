@@ -713,3 +713,16 @@ describe("custom joins", () => {
     expect(gap(roomCorners(room(b))[0], roomCorners(room(a))[0])).toBeCloseTo(gap(before, anchor));
   });
 });
+
+describe("openLayout", () => {
+  it("replaces the project with an imported file, and undo brings the old one back", () => {
+    const before = get().rooms;
+    const imported = parseLayout({ ...SAMPLE_LAYOUT, projectName: "Imported" })!;
+    get().openLayout(imported);
+    expect(get().projectName).toBe("Imported");
+    expect(get().rooms.map((r) => r.id)).toEqual(imported.rooms.map((r) => r.id));
+    expect(get().activeRoomId).toBe(imported.activeRoomId);
+    get().undo();
+    expect(get().rooms).toBe(before);
+  });
+});

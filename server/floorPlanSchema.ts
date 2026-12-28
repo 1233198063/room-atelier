@@ -6,7 +6,8 @@ import * as z from "zod/v4";
  * image is or how the API scales it. The browser turns them into pixels and
  * snaps them to the walls it finds itself.
  *
- * The browser imports only the types from this file.
+ * The browser imports it too: published as a claude.ai Artifact, the app has
+ * no server and asks Claude itself (src/lib/floorPlanClaude.ts).
  */
 
 /** 0–1000; the range is stated in the prompt and clamped by the reader (structured outputs take a JSON Schema subset). */
