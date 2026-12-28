@@ -468,7 +468,7 @@ export function FloorPlanDialog({ onClose }: { onClose: () => void }) {
                 {ai && <div className={`fp-ai fp-ai--${ai.state}`} role="status">
                   <Sparkles size={13} />
                   <span>{ai.state === "reading" ? t.aiReading : ai.state === "done" ? t.aiDone(ai.count)
-                    : ai.state === "off" ? t.aiOff : ai.state === "down" ? t.aiDown
+                    : ai.state === "off" ? t.aiOff : ai.state === "down" ? (import.meta.env.DEV ? t.aiDown : t.aiNoServer)
                     : ai.state === "unavailable" ? t.aiUnavailable : t.aiFailed(ai.why)}</span>
                 </div>}
                 {pendingAi && <button type="button" className="btn fp-ai-apply" onClick={() => applyAi(pendingAi)}>
