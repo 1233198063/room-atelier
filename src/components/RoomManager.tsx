@@ -9,6 +9,9 @@ import { VILLA_PROJECT } from "../lib/villaTemplate";
 import { APARTMENT_PROJECT } from "../lib/apartmentTemplate";
 import { FloorPlanButton } from "./FloorPlanImport";
 
+/** public/references, wherever the app is served from (a GitHub Pages sub-path, an Artifact). */
+const REFERENCES = `${import.meta.env.BASE_URL}references/`;
+
 /** Actions on the ticked rooms. */
 function BatchBar({ ids }: { ids: string[] }) {
   const rooms = useEditor((s) => s.rooms);
@@ -186,7 +189,7 @@ export function RoomManager() {
       addRoom(SUNLIT_STUDY);
       useEditor.getState().setRoomDisplay("single");
     }} title={t.studyHint}>
-      <img src="/references/sunlit-study.png" alt={t.studyAlt} />
+      <img src={`${REFERENCES}sunlit-study.png`} alt={t.studyAlt} />
       <span><strong>{name(SUNLIT_STUDY.name)}</strong><small>{t.studyMeta}</small></span>
       <Plus size={16} />
     </button>
@@ -195,7 +198,7 @@ export function RoomManager() {
       s.addProject(VILLA_PROJECT);
       s.setWallView("exterior");
     }} title={t.villaHint}>
-      <img src="/references/villa.png" alt={t.villaAlt} />
+      <img src={`${REFERENCES}villa.png`} alt={t.villaAlt} />
       <span><strong>{name(VILLA_PROJECT.name)}</strong><small>{t.villaMeta}</small></span>
       <Plus size={16} />
     </button>
@@ -204,7 +207,7 @@ export function RoomManager() {
       s.addProject(APARTMENT_PROJECT);
       s.setWallView("cutaway");
     }} title={t.apartmentHint}>
-      <img src="/references/apartment.svg" alt={t.apartmentAlt} />
+      <img src={`${REFERENCES}apartment.svg`} alt={t.apartmentAlt} />
       <span><strong>{name(APARTMENT_PROJECT.name)}</strong><small>{t.apartmentMeta}</small></span>
       <Plus size={16} />
     </button>
