@@ -1,4 +1,4 @@
-import { useRoomScene } from "./RoomContext";
+import { useRoomFrame } from "./RoomContext";
 import { worldToLocal, type Placement } from "../lib/rooms";
 import { useThree, type ThreeEvent } from "@react-three/fiber";
 import { useCallback } from "react";
@@ -78,13 +78,15 @@ export function pickWallPoint(ray: Ray, room: Room, view: ViewMode): { wall: Wal
  * is updated, the meshes follow.
  */
 export function useOpeningDrag(id: string) {
-  const { data, placement } = useRoomScene();
+  const { id: roomId, placement } = useRoomFrame();
   const get = useThree((s) => s.get);
 
   return useCallback(
     (e: ThreeEvent<PointerEvent>) => {
       const editor = useEditor.getState();
       if (editor.mode !== "edit" || e.button !== 0) return;
+      const data = editor.rooms.find((r) => r.id === roomId); // read at press time, as in useFurnitureDrag
+      if (!data) return;
       e.stopPropagation();
       if (editor.activeRoomId !== data.id) editor.selectRoom(data.id);
       editor.select(id);
@@ -138,6 +140,6 @@ export function useOpeningDrag(id: string) {
       window.addEventListener("pointerup", onUp);
       window.addEventListener("pointercancel", onUp);
     },
-    [get, id, data, placement],
+    [get, id, roomId, placement],
   );
 }

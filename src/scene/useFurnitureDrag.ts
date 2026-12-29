@@ -1,4 +1,4 @@
-import { useRoomScene } from "./RoomContext";
+import { useRoomFrame } from "./RoomContext";
 import { useThree, type ThreeEvent } from "@react-three/fiber";
 import { useCallback, useEffect, useRef } from "react";
 import { Plane, Raycaster, Vector2, Vector3 } from "three";
@@ -20,7 +20,7 @@ const DRAG_THRESHOLD_PX = 4;
  * leaves the canvas.
  */
 export function useFurnitureDrag(id: string) {
-  const { data, placement } = useRoomScene();
+  const { id: roomId, placement } = useRoomFrame();
   const get = useThree((s) => s.get);
   const cleanup = useRef<(() => void) | null>(null);
   useEffect(() => () => cleanup.current?.(), []);
@@ -29,6 +29,9 @@ export function useFurnitureDrag(id: string) {
     (e: ThreeEvent<PointerEvent>) => {
       const editor = useEditor.getState();
       if (editor.mode !== "edit" || e.button !== 0) return;
+      // Read the room when the press starts; subscribing to its contents would re-render every piece per drag step.
+      const data = editor.rooms.find((r) => r.id === roomId);
+      if (!data) return;
       cleanup.current?.();
       e.stopPropagation(); // don't let the event reach pieces behind this one
       if (editor.activeRoomId !== data.id) editor.selectRoom(data.id);
@@ -116,6 +119,6 @@ export function useFurnitureDrag(id: string) {
       window.addEventListener("pointercancel", onUp);
       window.addEventListener("blur", onBlur);
     },
-    [get, id, data, placement],
+    [get, id, roomId, placement],
   );
 }

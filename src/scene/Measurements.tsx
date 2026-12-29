@@ -1,4 +1,4 @@
-import { useRoomScene } from "./RoomContext";
+import { useRoomFrame } from "./RoomContext";
 import { worldToLocal } from "../lib/rooms";
 import { selectActiveRoom } from "../store/editorStore";
 import { Line } from "@react-three/drei";
@@ -98,7 +98,7 @@ export function SelectionMeasurements() {
  * camera — so they stay readable as you orbit instead of hiding behind a wall.
  */
 export function RoomDimensions() {
-  const { placement } = useRoomScene();
+  const { placement } = useRoomFrame();
   const room = useEditor((s) => selectActiveRoom(s).room);
   const [near, setNear] = useState({ front: true, right: false });
 

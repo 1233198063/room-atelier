@@ -1,6 +1,6 @@
 import { Grid, Line } from "@react-three/drei";
 import { Canvas } from "@react-three/fiber";
-import { lazy, Suspense, useMemo } from "react";
+import { lazy, memo, Suspense, useMemo } from "react";
 import { NeutralToneMapping } from "three";
 import { useName, useT } from "../i18n";
 import { degToRad } from "../lib/geometry";
@@ -18,7 +18,8 @@ import { ScreenLabel } from "./ScreenLabel";
 import { useFlaggedIds } from "./useFlaggedIds";
 import { useRoomDrag } from "./useRoomDrag";
 
-function RoomScene({ data, holes }: { data: ProjectRoom; holes: Point2[][] }) {
+/** Memoized: rooms whose data didn't change skip re-rendering while another room is edited. */
+const RoomScene = memo(function RoomScene({ data, holes }: { data: ProjectRoom; holes: Point2[][] }) {
   const editing = useEditor((s) => s.mode === "edit");
   const combined = useEditor(selectCombined);
   const active = useEditor((s) => s.activeRoomId === data.id);
@@ -29,8 +30,10 @@ function RoomScene({ data, holes }: { data: ProjectRoom; holes: Point2[][] }) {
   const t = useT().stage;
   const dragRoom = useRoomDrag(data.id);
   const { room } = data;
-  const placement = useMemo(() => combined ? { position: data.position, rotation: data.rotation, elevation: roomElevation(data) }
-    : { position: [0, 0] as [number, number], rotation: 0, elevation: 0 }, [combined, data]);
+  // Keyed on where the room is, not its contents, so moving furniture keeps the room's frame (see RoomContext).
+  const elevation = roomElevation(data);
+  const placement = useMemo(() => combined ? { position: data.position, rotation: data.rotation, elevation }
+    : { position: [0, 0] as [number, number], rotation: 0, elevation: 0 }, [combined, data.position, data.rotation, elevation]);
   // Seen from outside: whole walls and the roof. The room being edited always stays open.
   const closed = combined && exterior && !(editing && active) && roomKind(data) !== "garden";
   // Big plots get a coarser grid so the lines don't shimmer.
@@ -57,7 +60,7 @@ function RoomScene({ data, holes }: { data: ProjectRoom; holes: Point2[][] }) {
         title={editing ? t.dragRoom(name(data.name)) : undefined} onPointerDown={editing ? dragRoom : undefined} />}
     </group>
   </RoomProvider>;
-}
+});
 
 const NO_HOLES: Point2[][] = [];
 

@@ -1,4 +1,4 @@
-import { useRoomScene } from "./RoomContext";
+import { useRoomFrame } from "./RoomContext";
 import { localToWorld } from "../lib/rooms";
 import { useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useMemo } from "react";
@@ -22,7 +22,7 @@ interface ScreenLabelProps {
  * React root — the label is just a DOM node we position ourselves.
  */
 export function ScreenLabel({ position, text, className, title, onPointerDown }: ScreenLabelProps) {
-  const { placement } = useRoomScene();
+  const { placement } = useRoomFrame();
   const host = useThree((s) => s.gl.domElement.parentElement);
   const el = useMemo(() => {
     const div = document.createElement("div");
