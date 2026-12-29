@@ -845,7 +845,10 @@ export const useEditor = create<EditorState>()((setState, get) => {
       set({ past: [...past, start].slice(-HISTORY_LIMIT), future: [] });
     },
 
+    // Mid-gesture (Ctrl+Z with the mouse still down) the drag owns the document: stepping
+    // history under it would fold the undone step into the drag's start and drop the redo.
     undo: () => {
+      if (gestureStart) return;
       const { past, future } = get();
       const prev = past.at(-1);
       if (!prev) return;
@@ -854,6 +857,7 @@ export const useEditor = create<EditorState>()((setState, get) => {
     },
 
     redo: () => {
+      if (gestureStart) return;
       const { past, future } = get();
       const next = future[0];
       if (!next) return;

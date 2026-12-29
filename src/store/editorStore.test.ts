@@ -185,6 +185,31 @@ describe("editor store", () => {
     expect(active().openings).toBe(before.openings);
   });
 
+  it("ignores undo and redo while a gesture is in progress", () => {
+    const id = get().addFurniture("chair");
+    get().updateFurniture(id, { position: [1, 0, 1] });
+    get().updateFurniture(id, { position: [1, 0, 2] });
+    get().undo(); // leave a step to redo
+    const position = () => active().furniture.find((f) => f.id === id)!.position;
+    const { past, future } = get();
+    expect(future).toHaveLength(1);
+
+    for (const press of [() => get().undo(), () => get().redo()]) {
+      const before = position();
+      get().beginGesture();
+      get().updateFurniture(id, { position: [1.5, 0, 1] }, { history: false });
+      press(); // Ctrl+Z / Ctrl+Shift+Z with the mouse still down
+      expect(position()).toEqual([1.5, 0, 1]);
+      get().updateFurniture(id, { position: [2, 0, 1] }, { history: false });
+      get().endGesture();
+      expect(get().past).toHaveLength(past.length + 1);
+      get().undo(); // the whole drag, and only it
+      expect(position()).toEqual(before);
+      expect(get().past).toEqual(past);
+      useEditor.setState({ future }); // a new drag clears redo; restore it so the next press has one to try
+    }
+  });
+
   it("undoes and redoes an entire room move as one step", () => {
     const id = get().addRoom(), before = active().position;
     const historyLength = get().past.length;

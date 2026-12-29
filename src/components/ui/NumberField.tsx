@@ -117,6 +117,7 @@ export function NumberField({
       el.removeEventListener("pointermove", move);
       el.removeEventListener("pointerup", up);
       el.removeEventListener("pointercancel", up);
+      el.removeEventListener("lostpointercapture", up);
       document.body.classList.remove("is-scrubbing");
       if (started) onScrubEnd?.();
       else inputRef.current?.focus(); // a plain click on the label focuses the input
@@ -124,6 +125,8 @@ export function NumberField({
     el.addEventListener("pointermove", move);
     el.addEventListener("pointerup", up);
     el.addEventListener("pointercancel", up);
+    // Capture can go without a pointerup (another element takes it); still end the scrub's gesture.
+    el.addEventListener("lostpointercapture", up);
   };
 
   return (
